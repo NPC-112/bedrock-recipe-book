@@ -1,10 +1,8 @@
 package dev.bedrockrecipebook.mixin.controlify;
 
 import dev.bedrockrecipebook.compat.controlify.BedrockRecipeBookControls;
-import dev.isxander.controlify.Controlify;
-import dev.isxander.controlify.api.vmousesnapping.SnapPoint;
-import dev.isxander.controlify.bindings.ControlifyBindings;
-import dev.isxander.controlify.virtualmouse.VirtualMouseHandler;
+import dev.isxander.controlify.api.screenop.SnapPoint;
+import dev.isxander.controlify.impl.screenop.VirtualMouseState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import org.joml.Vector2d;
@@ -15,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "dev.isxander.controlify.virtualmouse.VirtualMouseHandler", remap = false)
+@Mixin(targets = "dev.isxander.controlify.impl.screenop.VirtualMouseState", remap = false)
 public abstract class ControlifySnapMovementMixin {
 	@Inject(method = "snapInDirection", at = @At("HEAD"), cancellable = true)
 	private void bedrockRecipeBook$scrollGrid(ScreenDirection direction, CallbackInfo ci) {
@@ -24,7 +22,7 @@ public abstract class ControlifySnapMovementMixin {
 		if (book == null) {
 			return;
 		}
-		var mouse = (VirtualMouseHandler) (Object) this;
+		var mouse = (VirtualMouseState) (Object) this;
 		var window = client.getWindow();
 		double scaleX = (double) window.getGuiScaledWidth() / window.getScreenWidth();
 		double scaleY = (double) window.getGuiScaledHeight() / window.getScreenHeight();
@@ -41,20 +39,14 @@ point = book.navigateRecipeAt(guiX, guiY, dx, dy);
 			ci.cancel();
 return;
 }
-boolean heldUp = direction == ScreenDirection.UP
-&& Controlify.instance().getCurrentController()
-.map(controller -> ControlifyBindings.VMOUSE_SNAP_UP.on(controller).digitalPrev())
-.orElse(false);
-if (heldUp && book.isAtTopOfRecipeList(guiX, guiY)) {
-ci.cancel();
-return;
-}
-boolean heldDown = direction == ScreenDirection.DOWN
-&& Controlify.instance().getCurrentController()
-.map(controller -> ControlifyBindings.VMOUSE_SNAP_DOWN.on(controller).digitalPrev())
-.orElse(false);
-if (heldDown && book.isAtBottomOfRecipeList(guiX, guiY)) {
-ci.cancel();
+		if (direction == ScreenDirection.UP && BedrockRecipeBookControls.isSnapUpHeld()
+			&& book.isAtTopOfRecipeList(guiX, guiY)) {
+			ci.cancel();
+			return;
+		}
+		if (direction == ScreenDirection.DOWN && BedrockRecipeBookControls.isSnapDownHeld()
+			&& book.isAtBottomOfRecipeList(guiX, guiY)) {
+			ci.cancel();
 		}
 	}
 }

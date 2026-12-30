@@ -1,6 +1,6 @@
 # Bedrock Recipe Book
 
-Bedrock Recipe Book is a client-side Fabric mod for Minecraft Java Edition 26.3. It replaces the recipe-book interface with a layout inspired by the Bedrock desktop UI while continuing to use Java's recipe data and normal server-validated crafting. Supports Controlify integration. Made for people that want their bedrock friends to play java. Might expand to more UIs in the future.
+Bedrock Recipe Book is a client-side Fabric mod for Minecraft Java Edition 26.4.1. It replaces the recipe-book interface with a layout inspired by the Bedrock desktop UI while continuing to use Java's recipe data and normal server-validated crafting. Supports Controlify integration. Made for people that want their bedrock friends to play java. Might expand to more UIs in the future.
 
 I am sorry this is vibecoded. Use at your own risk.
 - As such, there is no issues page. 
@@ -40,13 +40,13 @@ The mod JAR is generated in `build/libs/`.
 
 ### Required to use the mod
 
-- Minecraft Java Edition 26.3
+- Minecraft Java Edition 26.4.1
 - Fabric Loader 0.20.1 or newer
-- Fabric API 0.165.2+26.3
+- Fabric API 0.170.1+26.4.1
 
 ### Optional
 
-- Controlify 3.5.3 for Minecraft 26.3 enables the enhanced controller support. The mod also works without Controlify.
+- Controlify 4.1.0 for Minecraft 26.4 (which also needs YetAnotherConfigLib) enables the enhanced controller support. The mod also works without Controlify.
 
 ### Required to build from source
 

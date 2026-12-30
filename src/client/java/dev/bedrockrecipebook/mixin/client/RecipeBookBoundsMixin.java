@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class RecipeBookBoundsMixin {
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
 	private void bedrockRecipeBook$syncContainerBounds(
-		GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo callback
+		GuiGraphicsExtractor graphics, CallbackInfo callback
 	) {
 		RecipeBookComponent<?> component =
 			((RecipeBookScreenAccessor) this).bedrockRecipeBook$getRecipeBookComponent();

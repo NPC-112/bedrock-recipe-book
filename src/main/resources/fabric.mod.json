@@ -10,6 +10,9 @@
   "entrypoints": {
     "client": [
       "dev.bedrockrecipebook.client.BedrockRecipeBookClient"
+    ],
+    "controlify": [
+      "dev.bedrockrecipebook.compat.controlify.ControlifyCompat"
     ]
   },
   "mixins": [
@@ -24,7 +27,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4.1",
     "java": ">=25",
     "fabric-api": "*"
   },
@@ -32,6 +35,6 @@
     "controlify": "*"
   },
   "breaks": {
-    "controlify": "<3.5.3"
+    "controlify": "<4.1.0"
   }
 }

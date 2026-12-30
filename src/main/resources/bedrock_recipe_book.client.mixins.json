@@ -5,7 +5,7 @@
   "client": [
     "CraftingScreenMixin",
     "InventoryScreenMixin",
-    "RecipeBookMouseScrollMixin",
+    "RecipeBookScreenInputMixin",
     "RecipeBookScreenAccessor",
     "ContainerScreenAccessor",
     "RecipeBookBoundsMixin",

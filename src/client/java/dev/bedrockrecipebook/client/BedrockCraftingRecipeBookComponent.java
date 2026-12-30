@@ -17,7 +17,10 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory;
@@ -110,38 +113,71 @@ private KeyboardFocus keyboardFocus = KeyboardFocus.RECIPES;
 	}
 
 	@Override
-	public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow) {
-EditBox previousSearchBox = this.searchBox;
-boolean searchWasFocused = previousSearchBox != null && previousSearchBox.isFocused();
-String oldSearch = this.searchBox == null ? "" : this.searchBox.getValue();
-		super.init(width, height, minecraft, widthTooNarrow);
+	public void init(int width, int height, Minecraft minecraft) {
+		boolean searchWasFocused = this.searchBox != null && this.searchBox.isFocused();
+		super.init(width, height, minecraft);
 		this.screenWidth = width;
 		this.screenHeight = height;
-this.containerBoundsSet = false;
+		this.containerBoundsSet = false;
 		this.updatePanelPosition();
-this.searchBox = ((RecipeBookComponentAccessor) (Object) this).bedrockRecipeBook$searchBox();
-// Controlify's native input target holds an EditBox reference. Keep that same vanilla
-// widget across screen rebuilds, rather than leaving the keyboard writing to an old one.
-if (previousSearchBox != null) {
-this.searchBox = previousSearchBox;
-((RecipeBookComponentAccessor) (Object) this).bedrockRecipeBook$setSearchBox(previousSearchBox);
-}
-RecipeSearchFields.register(this.searchBox);
+		this.adoptSearchBox();
+		this.craftableOnly = ModSettings.isCraftableOnly();
+		this.refreshRecipes();
+		if (searchWasFocused && this.searchBox != null && this.isSearchTab()) {
+			this.searchBox.setFocused(true);
+		}
+	}
+
+	/** Vanilla rebuilds its search box here when the closed book is opened. */
+	@Override
+	public void setVisible(boolean visible) {
+		super.setVisible(visible);
+		if (visible && this.minecraft != null) {
+			this.adoptSearchBox();
+			this.refreshRecipes();
+		}
+	}
+
+	private void adoptSearchBox() {
+		RecipeBookComponentAccessor accessor = (RecipeBookComponentAccessor) (Object) this;
+		EditBox vanillaBox = accessor.bedrockRecipeBook$searchBox();
+		if (vanillaBox == null) {
+			return;
+		}
+		String oldSearch = this.searchBox == null ? "" : this.searchBox.getValue();
+		// Controlify's keyboard target holds an EditBox reference. Keep that same widget
+		// across screen rebuilds, rather than leaving the keyboard writing to an old one.
+		if (this.searchBox == null) {
+			this.searchBox = vanillaBox;
+		} else {
+			accessor.bedrockRecipeBook$setSearchBox(this.searchBox);
+		}
+		RecipeSearchFields.register(this.searchBox);
 		this.searchBox.setMaxLength(50);
 		this.searchBox.setBordered(false);
 		this.searchBox.setResponder(value -> {
 			this.selectedRecipe = 0;
-this.resetScroll();
+			this.resetScroll();
 			this.refreshRecipes();
 		});
-this.searchBox.setValue(oldSearch);
-this.updateSearchBoxPosition();
-		this.craftableOnly = ModSettings.isCraftableOnly();
-		this.refreshRecipes();
-if (searchWasFocused && this.isSearchTab()) {
-this.searchBox.setFocused(true);
-}
-SearchInputDiagnostics.lifecycle(this, "reinitialized");
+		this.searchBox.setValue(oldSearch);
+		this.updateSearchBoxPosition();
+	}
+
+	/** Only our search box is a real child; vanilla's hidden tabs and buttons must not take input. */
+	@Override
+	public List<? extends GuiEventListener> children() {
+		return this.isSearchTab() && this.searchBox != null ? List.of(this.searchBox) : List.of();
+	}
+
+	@Override
+	public java.util.Collection<? extends NarratableEntry> getNarratables() {
+		return List.of(this);
+	}
+
+	@Override
+	public boolean isMouseOver(double mouseX, double mouseY) {
+		return this.isVisible() && this.containsPanel(mouseX, mouseY);
 	}
 
 	private void updatePanelPosition() {
@@ -542,11 +578,13 @@ return unique;
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		if (!this.isVisible()) {
 			return;
 		}
 
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		this.updatePanelPosition();
 this.animateScroll();
 		int x = this.panelX;
@@ -634,7 +672,7 @@ if (this.isSearchTab()) {
 			graphics.fill(searchX + 1, searchY + 1, searchRight - 1, searchY + SEARCH_ROW_HEIGHT - 1, 0xFF101010);
 			graphics.item(new ItemStack(Items.SPYGLASS), searchX + 1, searchY, 0);
 			this.updateSearchBoxPosition();
-			this.searchBox.extractRenderState(graphics, mouseX, mouseY, delta);
+			this.searchBox.extractRenderState(graphics);
 			if (this.keyboardFocus == KeyboardFocus.SEARCH) {
 				graphics.outline(searchX, searchY, searchRight - searchX, SEARCH_ROW_HEIGHT, 0xFFFFFFFF);
 			}
@@ -799,12 +837,9 @@ this.searchBox.setValue("");
 				this.focusSearch();
 return true;
 }
-if (this.searchBox.mouseClicked(event, doubleClick)) {
-				this.focusSearch();
-return true;
-}
 			this.focusSearch();
-return true;
+			this.searchBox.mouseClicked(event, doubleClick);
+			return true;
 }
 if (this.isSearchTab()) {
 			this.blurSearch();
@@ -1407,8 +1442,8 @@ this.moveSelection(0, 0);
 			return;
 		}
 		this.keyboardFocus = KeyboardFocus.SEARCH;
-		if (this.minecraft != null && this.minecraft.gui.screen() != null) {
-			this.minecraft.gui.screen().setFocused(this);
+		if (this.minecraft != null && this.minecraft.gui.screen() instanceof AbstractRecipeBookScreen<?> screen) {
+			screen.setFocused(this);
 		}
 		// Setting screen focus can blur the registered vanilla EditBox, so refocus it last.
 		this.searchBox.setFocused(true);
@@ -1477,11 +1512,8 @@ ModSettings.setActivationMode(current == ModSettings.ActivationMode.CRAFT_IMMEDI
 	@Override
 	public void setFocused(boolean focused) {
 		this.focused = focused;
-if (!focused && this.searchBox != null && this.searchBox.isFocused()) {
-// Like vanilla RecipeBookComponent, do not let an outer focus change blur the
-// text field. Explicit user navigation/clicks call blurSearch instead.
-SearchInputDiagnostics.lifecycle(this, "panel lost focus; text field preserved");
-		}
+		// Like vanilla RecipeBookComponent, do not let an outer focus change blur the
+		// text field. Explicit user navigation/clicks call blurSearch instead.
 	}
 
 	@Override
@@ -1490,7 +1522,7 @@ SearchInputDiagnostics.lifecycle(this, "panel lost focus; text field preserved")
 	}
 
 	@Override
-	public void updateNarration(NarrationElementOutput output) {
+	public void updateWidgetNarration(NarrationElementOutput output) {
 		output.add(net.minecraft.client.gui.narration.NarratedElementType.TITLE, Component.literal("Crafting recipes"));
 		if (!this.visibleEntries.isEmpty()) {
 			output.add(

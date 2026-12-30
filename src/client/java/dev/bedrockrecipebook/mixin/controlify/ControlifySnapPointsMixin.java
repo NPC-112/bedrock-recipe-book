@@ -1,7 +1,7 @@
 package dev.bedrockrecipebook.mixin.controlify;
 
 import dev.bedrockrecipebook.client.BedrockCraftingRecipeBookComponent;
-import dev.isxander.controlify.api.vmousesnapping.SnapPoint;
+import dev.isxander.controlify.api.screenop.SnapPoint;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "dev.isxander.controlify.virtualmouse.SnapUtils", remap = false)
+@Mixin(targets = "dev.isxander.controlify.impl.virtualmouse.SnapUtils", remap = false)
 public abstract class ControlifySnapPointsMixin {
 	@Inject(method = "addRecipeSnapPoints", at = @At("HEAD"), cancellable = true)
 	private static void bedrockRecipeBook$customPoints(

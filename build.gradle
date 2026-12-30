@@ -33,7 +33,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	compileOnly "maven.modrinth:controlify:3.5.3+mc26.3"
+	compileOnly "maven.modrinth:controlify:4.1.0+mc26.4"
 }
 
 processResources {

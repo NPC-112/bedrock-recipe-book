@@ -11,6 +11,6 @@ public final class BedrockRecipeBookClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModSettings.load();
-		LOGGER.info("Bedrock Recipe Book client initialized for Minecraft 26.3");
+		LOGGER.info("Bedrock Recipe Book client initialized for Minecraft 26.4.1");
 	}
 }

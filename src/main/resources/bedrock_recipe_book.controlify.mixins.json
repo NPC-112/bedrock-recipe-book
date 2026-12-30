@@ -4,13 +4,9 @@
   "plugin": "dev.bedrockrecipebook.mixin.ControlifyMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ControlifyInputMixin",
     "ControlifyRecipeProcessorMixin",
     "ControlifySnapPointsMixin",
-    "ControlifySnapMovementMixin",
-    "ControlifySearchFocusMixin",
-    "ControlifySearchBackspaceMixin",
-    "ControlifySearchInputDiagnosticsMixin"
+    "ControlifySnapMovementMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }
